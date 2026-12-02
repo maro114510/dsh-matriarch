@@ -67,7 +67,7 @@ export function apply(ctx: Context): void {
 
   ctx.tools.register(defineTool({
     name: 'matriarch_send',
-    description: 'Send a message to another session.',
+    description: 'Send a message to another ordinary session, including one in another workspace. Use this tool only when the user explicitly asks you to send a message to another session, and never ask the recipient to reply. A result means the recipient accepted the message, not that it acted on it.',
     parameters: {
       session_id: { type: 'string', required: true, description: 'The target session ID.' },
       message: { type: 'string', required: true, description: 'Nonblank message to deliver.' },
@@ -80,6 +80,13 @@ export function apply(ctx: Context): void {
       },
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
     },
+    presentCall: args => ({
+      card: 'generic',
+      kind: 'other',
+      title: 'Send message',
+      rawInput: args.session_id,
+      content: [{ type: 'text', text: args.message }],
+    }),
     async execute(args, exec) {
       const caller = exec.agent
       if (caller === undefined) throw new ToolContextUnavailableError('matriarch_send requires a calling agent')
