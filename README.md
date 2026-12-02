@@ -17,7 +17,7 @@ flowchart LR
 | Argument | Meaning |
 |---|---|
 | `session_id` | The target session. It may be in another workspace |
-| `message` | Nonblank text to deliver |
+| `message` | Text to deliver |
 
 The result is `{ "message_id": "..." }`. It means the target accepted the message, not that it acted on it or replied.
 
@@ -27,13 +27,7 @@ The result is `{ "message_id": "..." }`. It means the target accepted the messag
 | Idle | Starts a turn |
 | Dormant | Resumes, then starts a turn |
 
-| Rejected send | Error code |
-|---|---|
-| Blank message | `INVALID_ARGS` |
-| No calling agent | `TOOL_CONTEXT_UNAVAILABLE` |
-| The calling session itself | `MATRIARCH_SEND_SELF` |
-| An archived session | `MATRIARCH_SEND_ARCHIVED` |
-| A subagent session | `MATRIARCH_SEND_SUBAGENT_OWNED` |
+The tool runs no checks of its own. An unknown or subagent session fails with the error DSH returns. The tool does not stop a send to the calling session itself, to an archived session, or of a blank message, so the rules below forbid them.
 
 The target sees the message as `Session <caller id> sent a message: <message>`.
 
@@ -85,6 +79,7 @@ Read only. Never write under `~/.dsh/sessions`.
 
 - Answer from the list first, and read a session only when asked about it.
 - Send with `matriarch_send` only when asked, and never ask the recipient to reply.
+- Never send to this session itself, to an archived session, or an empty message.
 - Report a send as accepted, never as done.
 - Start new work with the subagent tool.
 - Do not poll. Read again only when asked.
@@ -103,3 +98,7 @@ pnpm typecheck
 pnpm test
 pnpm build
 ```
+
+## License
+
+[MIT](LICENSE)
