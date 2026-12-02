@@ -108,6 +108,13 @@ describe('matriarch_send', () => {
     await assert.rejects(send({ session_id: 'child', message: 'Hello' }), { code: 'MATRIARCH_SEND_SUBAGENT_OWNED' })
   })
 
+  it('passes on a resolution failure other than a subagent target unchanged', async () => {
+    const notFound = Object.assign(new Error('session "missing" not found'), { code: 'session/not-found' })
+    const { send } = mount({ resolve: async () => ({ error: notFound }) })
+
+    await assert.rejects(send({ session_id: 'missing', message: 'Hello' }), notFound)
+  })
+
   it('stops waiting with the cancellation reason when the call is cancelled during a resolution that never ends', async () => {
     const controller = new AbortController()
     const cancelled = new Error('cancelled by the user')
