@@ -18,7 +18,10 @@ export const name = 'matriarch'
 export const inject = ['tools', 'sessionController', 'workspaceRegistry']
 
 /** Failures callers distinguish without parsing a display message. */
-export type MatriarchSendErrorCode = 'MATRIARCH_SEND_SELF'
+export type MatriarchSendErrorCode =
+  | 'MATRIARCH_SEND_SELF'
+  | 'MATRIARCH_SEND_ARCHIVED'
+  | 'MATRIARCH_SEND_SUBAGENT_OWNED'
 
 /** Rejection before the target inbox accepted the message, so a retry repeats no delivery. */
 export class MatriarchSendError extends HarnessError {
@@ -36,11 +39,32 @@ export class MatriarchSendError extends HarnessError {
   }
 }
 
+/** Stop waiting on shared work at cancellation; the operation itself keeps its owner. */
+async function untilAborted<Value>(operation: Promise<Value>, signal: AbortSignal): Promise<Value> {
+  signal.throwIfAborted()
+  const aborted = Promise.withResolvers<never>()
+  const onAbort = (): void => { aborted.reject(signal.reason) }
+  signal.addEventListener('abort', onAbort, { once: true })
+  try {
+    return await Promise.race([operation, aborted.promise])
+  } finally {
+    signal.removeEventListener('abort', onAbort)
+  }
+}
+
 /**
  * Register the send tool.
  * @param ctx - context providing the tool registry, Session controller, and Workspace registry.
  */
 export function apply(ctx: Context): void {
+  const assertUnarchived = (id: SessionId): void => {
+    if (!ctx.workspaceRegistry.archivedSessionIds.includes(id)) return
+    throw new MatriarchSendError(
+      `session "${id}" is archived; unarchive it before sending a message`,
+      'MATRIARCH_SEND_ARCHIVED',
+    )
+  }
+
   ctx.tools.register(defineTool({
     name: 'matriarch_send',
     description: 'Send a message to another session.',
@@ -62,8 +86,19 @@ export function apply(ctx: Context): void {
       if (args.message.trim().length === 0) throw new ToolArgsError(['message must contain non-whitespace text'])
       const id = args.session_id as SessionId
       if (id === caller.id) throw new MatriarchSendError('matriarch_send requires another session', 'MATRIARCH_SEND_SELF')
-      const found = await ctx.sessionController.resolveAgent(id)
-      if ('error' in found) throw found.error
+      assertUnarchived(id)
+      // The controller shares one restoration among its callers and owns the restored Agent.
+      const found = await untilAborted(ctx.sessionController.resolveAgent(id), exec.signal)
+      if ('error' in found) {
+        if (found.error.code !== 'session/agent-busy') throw found.error
+        throw new MatriarchSendError(
+          `session "${id}" is a subagent session that only its parent can message`,
+          'MATRIARCH_SEND_SUBAGENT_OWNED',
+          { cause: found.error },
+        )
+      }
+      exec.signal.throwIfAborted()
+      assertUnarchived(id)
       const message = createUserMessage({
         content: [{ type: 'text', text: `Session ${caller.id} sent a message: ` }, { type: 'text', text: args.message }],
         source: { kind: 'agent-message', form: 'relay', senderSessionId: caller.id },
