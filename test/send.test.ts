@@ -52,4 +52,30 @@ describe('matriarch_send', () => {
     assert.deepEqual(messages[0]!.source, { kind: 'agent-message', form: 'relay', senderSessionId: 'caller' })
     assert.deepEqual(result, { message_id: messages[0]!.id })
   })
+
+  for (const message of ['', ' ', '\t\n']) {
+    it(`rejects the blank message ${JSON.stringify(message)} without resolving the target`, async () => {
+      const { send, resolved } = mount()
+
+      await assert.rejects(send({ session_id: 'target', message }), { name: 'ToolArgsError', code: 'INVALID_ARGS' })
+      assert.deepEqual(resolved, [])
+    })
+  }
+
+  it('rejects a call that has no calling agent without resolving the target', async () => {
+    const { send, resolved } = mount()
+
+    await assert.rejects(
+      send({ session_id: 'target', message: 'Hello' }, {}),
+      { name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' },
+    )
+    assert.deepEqual(resolved, [])
+  })
+
+  it('rejects a send to the calling session itself without resolving it', async () => {
+    const { send, resolved } = mount()
+
+    await assert.rejects(send({ session_id: 'caller', message: 'Hello' }), { code: 'MATRIARCH_SEND_SELF' })
+    assert.deepEqual(resolved, [])
+  })
 })
