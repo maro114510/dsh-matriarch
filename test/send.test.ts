@@ -78,4 +78,49 @@ describe('matriarch_send', () => {
     await assert.rejects(send({ session_id: 'caller', message: 'Hello' }), { code: 'MATRIARCH_SEND_SELF' })
     assert.deepEqual(resolved, [])
   })
+
+  it('rejects an archived target without resolving it', async () => {
+    const { send, resolved } = mount({ archived: ['target'] })
+
+    await assert.rejects(send({ session_id: 'target', message: 'Hello' }), { code: 'MATRIARCH_SEND_ARCHIVED' })
+    assert.deepEqual(resolved, [])
+  })
+
+  it('rejects a target archived while it was being resolved without steering it', async () => {
+    const steer: SentMessage[] = []
+    const archived: string[] = []
+    const { send } = mount({
+      archived,
+      resolve: async () => {
+        archived.push('target')
+        return { agent: { steer: (message: SentMessage) => { steer.push(message) } } }
+      },
+    })
+
+    await assert.rejects(send({ session_id: 'target', message: 'Hello' }), { code: 'MATRIARCH_SEND_ARCHIVED' })
+    assert.deepEqual(steer, [])
+  })
+
+  it('rejects a subagent session that only its parent may address', async () => {
+    const busy = Object.assign(new Error('subagent Sessions require their durable parent address'), { code: 'session/agent-busy' })
+    const { send } = mount({ resolve: async () => ({ error: busy }) })
+
+    await assert.rejects(send({ session_id: 'child', message: 'Hello' }), { code: 'MATRIARCH_SEND_SUBAGENT_OWNED' })
+  })
+
+  it('stops waiting with the cancellation reason when the call is cancelled during a resolution that never ends', async () => {
+    const controller = new AbortController()
+    const cancelled = new Error('cancelled by the user')
+    const stillWaiting = new Error('still waiting for the resolution')
+    const { send } = mount({
+      resolve: () => {
+        controller.abort(cancelled)
+        return new Promise(() => {})
+      },
+    })
+
+    const sending = send({ session_id: 'target', message: 'Hello' }, { agent: { id: 'caller' }, signal: controller.signal })
+    const deadline = new Promise((_resolve, reject) => { setTimeout(() => { reject(stillWaiting) }, 100).unref() })
+    await assert.rejects(Promise.race([sending, deadline]), cancelled)
+  })
 })
