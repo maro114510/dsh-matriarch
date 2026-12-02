@@ -5,6 +5,9 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
+import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import type { SessionId } from '@deepseek-ai/dsh-session'
+import type {} from '@deepseek-ai/dsh-subagent'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-workspace'
 
@@ -33,8 +36,17 @@ export function apply(ctx: Context): void {
       },
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
     },
-    async execute() {
-      return { message_id: '' }
+    async execute(args, exec) {
+      const caller = exec.agent!
+      const id = args.session_id as SessionId
+      const found = await ctx.sessionController.resolveAgent(id)
+      if ('error' in found) throw found.error
+      const message = createUserMessage({
+        content: [{ type: 'text', text: `Session ${caller.id} sent a message: ` }, { type: 'text', text: args.message }],
+        source: { kind: 'agent-message', form: 'relay', senderSessionId: caller.id },
+      })
+      found.agent.steer(message)
+      return { message_id: message.id }
     },
   }))
 }
