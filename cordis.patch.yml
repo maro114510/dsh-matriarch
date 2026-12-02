@@ -1,0 +1,5 @@
+# The row ships disabled because any agent that sees the tool can message any ordinary session.
+- insert:
+    - id: matriarch
+      name: dsh-matriarch
+      disabled: true
