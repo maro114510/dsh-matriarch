@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Matriarch",
+    "description": "Adds matriarch_send, which lets an agent send a message to another ordinary session, including one in another workspace. Disabled by default."
+  }
+}

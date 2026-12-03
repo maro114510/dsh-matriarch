@@ -16,3 +16,7 @@
 
 
 # End Of Ignore
+
+# Build output
+lib/
+node_modules/
