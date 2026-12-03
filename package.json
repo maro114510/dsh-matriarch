@@ -2,20 +2,39 @@
   "name": "dsh-matriarch",
   "version": "0.1.0",
   "license": "MIT",
+  "author": {
+    "name": "Nohira Atsuki",
+    "url": "https://github.com/maro114510"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/maro114510/dsh-matriarch.git"
   },
+  "homepage": "https://github.com/maro114510/dsh-matriarch#readme",
+  "bugs": {
+    "url": "https://github.com/maro114510/dsh-matriarch/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "agent",
+    "session",
+    "messaging"
+  ],
+  "packageManager": "pnpm@12.23.0",
   "description": "Lets one DeepSeek Harness chat send messages to every other session",
   "type": "module",
   "exports": {
     ".": "./lib/index.js",
-    "./locale/*.json": "./locale/*.json"
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "files": [
     "lib",
     "locale/*.json",
-    "cordis.patch.yml"
+    "cordis.patch.yml",
+    "icon.svg"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -23,6 +42,7 @@
     "test": "node --test 'test/**/*.test.ts'"
   },
   "engines": {
+    "node": ">=24.9.0",
     "dsh": ">=0.2.2-rc.5 <0.3.0-0"
   },
   "peerDependencies": {
