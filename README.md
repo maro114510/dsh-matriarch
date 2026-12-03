@@ -1,16 +1,8 @@
 # dsh-matriarch
 
-One DeepSeek Harness chat that leads every other session, the way the matriarch leads an orca pod.
+Tell one DeepSeek Harness session to instruct another, from the chat you are already in.
 
-This package adds the one piece DSH 0.2.2 lacks for that: `matriarch_send`, a tool that sends a message to another ordinary session. Listing and reading sessions need no plugin, and starting new work uses the built-in subagent tools.
-
-```mermaid
-flowchart LR
-    U[You] --> M[Matriarch chat]
-    M -->|matriarch_send| S[Other sessions]
-    M -->|subagent| W[New work]
-    M -->|read logs| S
-```
+This package adds `matriarch_send`, a tool that sends a message to another ordinary session. DSH 0.2.2 has no such tool, and the one DSH 0.2.3 alphas ship applies no limit on relay chains. `matriarch_send` refuses any send that would pass a relay on without new input from you, so two sessions cannot keep waking each other. The design is in [docs/design/session-messaging.md](docs/design/session-messaging.md).
 
 ## The tool
 
@@ -19,17 +11,27 @@ flowchart LR
 | `session_id` | The target session. It may be in another workspace |
 | `message` | Text to deliver |
 
-The result is `{ "message_id": "..." }`. It means the target accepted the message, not that it acted on it or replied.
+The result is `{ "message_id": "..." }`. It means the target's inbox accepted the message, not that the target acted on it or replied.
 
 | Target state | What happens |
 |---|---|
-| Running | Reads the message at its next step |
 | Idle | Starts a turn |
+| Running | Reads the message at its next step |
 | Dormant | Resumes, then starts a turn |
 
-The tool runs no checks of its own. An unknown or subagent session fails with the error DSH returns. The tool does not stop a send to the calling session itself, to an archived session, or of a blank message, so the rules below forbid them.
-
 The target sees the message as `Session <caller id> sent a message: <message>`.
+
+A send is refused, and nothing reaches the target, when:
+
+| Refusal | Error code |
+|---|---|
+| You did not type into the sender's current turn, for example it is a subagent or a scheduled turn | `MATRIARCH_SEND_NO_USER_INPUT` |
+| A message from another session entered the sender's current turn | `MATRIARCH_SEND_RELAY_ENTERED` |
+| The target is the sender itself | `MATRIARCH_SEND_SELF` |
+| The target is archived | `MATRIARCH_SEND_ARCHIVED` |
+| The sender's turn was cancelled while the target was being resumed | The cancellation reason |
+
+An unknown session or a subagent session fails with the error DSH returns.
 
 ## Install
 
@@ -48,48 +50,20 @@ The row ships disabled, because any agent that sees the tool can message any ord
   disabled: false
 ```
 
-## Set up the matriarch chat
+## Use
 
-1. Make a folder for it, such as `~/matriarch`, so that it gets a workspace of its own.
-2. Put the `AGENTS.md` below in that folder. DSH loads it into every session started there.
-3. Start a session in that folder.
+Type into any session that holds the tool, and name the target session's ID:
 
-````markdown
-# Matriarch
+> Send session-1234 "run the tests and summarize the failures".
 
-You lead the other DSH sessions on this machine. You answer about them, and you send them instructions only when asked.
-
-## List sessions
-
-```sh
-ls -dt ~/.dsh/sessions/*/session-* | head -20
-```
-
-The parent folder name is the working directory, with `/` written as `-`.
-
-## Read a session
-
-```sh
-zstd -dc ~/.dsh/sessions/<folder>/<session>/session.v4.jsonl.zstd | tail -n 20
-```
-
-Read only. Never write under `~/.dsh/sessions`.
-
-## Rules
-
-- Answer from the list first, and read a session only when asked about it.
-- Send with `matriarch_send` only when asked, and never ask the recipient to reply.
-- Never send to this session itself, to an archived session, or an empty message.
-- Report a send as accepted, never as done.
-- Start new work with the subagent tool.
-- Do not poll. Read again only when asked.
-````
+To see what the target did, open the target session.
 
 ## Limits
 
-- Reading logs depends on the internal log format, which a DSH release can change.
-- Nothing limits how often two sessions message each other. The tool description and the rules above are the only guard.
-- DSH 0.2.3 ships an official `session_send_message`. Move to it once it reaches a release you run.
+- A relay's text stays in the target's context. When you later type into the target, that turn may follow the leftover text and send. Each such hop needs your input.
+- A turn you started can send any number of times while it lasts.
+- An agent that can read the DSH Host's credentials, for example through a shell, can type into other sessions as you. This plugin cannot prevent that.
+- Move to DSH's own send tool once a release you run ships an equivalent limit.
 
 ## Develop
 
