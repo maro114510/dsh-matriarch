@@ -65,7 +65,6 @@ To see what the target did, open the target session.
 |---|---|---|
 | 0.2.2-rc.5 | Checked | CI typechecks, tests, and builds against the DSH packages pinned at this version |
 | `>=0.2.2-rc.5 <0.3.0-0` | Declared supported range | `engines.dsh` and the peer dependencies in `package.json` |
-| Outside that range | Not supported | The declared range excludes it |
 
 ## Limits
 
