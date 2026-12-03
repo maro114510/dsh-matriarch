@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Matriarch",
+    "description": "新增 matriarch_send，让智能体向另一个普通会话发送消息，也可发送到其他工作区的会话。默认禁用。"
+  }
+}
