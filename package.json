@@ -1,8 +1,11 @@
 {
   "name": "dsh-matriarch",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maro114510/dsh-matriarch.git"
+  },
   "description": "Lets one DeepSeek Harness chat send messages to every other session",
   "type": "module",
   "exports": {

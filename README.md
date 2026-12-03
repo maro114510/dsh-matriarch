@@ -35,12 +35,10 @@ An unknown session or a subagent session fails with the error DSH returns.
 
 ## Install
 
-Requires DSH 0.2.2-rc.5 or a later 0.2 release, Node 26, and pnpm.
+Requires DSH 0.2.2-rc.5 or a later 0.2 release.
 
 ```sh
-pnpm install
-pnpm build
-dsh plugin --profile web add "$PWD"
+dsh plugin --profile web add dsh-matriarch
 ```
 
 The row ships disabled, because any agent that sees the tool can message any ordinary session. Enable it in `~/.dsh/profiles/web/cordis.patch.yml`, then restart the profile:
@@ -67,7 +65,10 @@ To see what the target did, open the target session.
 
 ## Develop
 
+Requires Node 26 and pnpm.
+
 ```sh
+pnpm install
 pnpm typecheck
 pnpm test
 pnpm build
