@@ -1,5 +1,8 @@
 # dsh-matriarch
 
+[![ci](https://github.com/maro114510/dsh-matriarch/actions/workflows/ci.yml/badge.svg)](https://github.com/maro114510/dsh-matriarch/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/maro114510/dsh-matriarch)](LICENSE)
+
 Tell one DeepSeek Harness session to instruct another, from the chat you are already in.
 
 This package adds `matriarch_send`, a tool that sends a message to another ordinary session. DSH 0.2.2 has no such tool, and the one DSH 0.2.3 alphas ship applies no limit on relay chains. `matriarch_send` refuses any send that would pass a relay on without new input from you, so two sessions cannot keep waking each other. The design is in [docs/design/session-messaging.md](docs/design/session-messaging.md).
@@ -55,6 +58,14 @@ Type into any session that holds the tool, and name the target session's ID:
 > Send session-1234 "run the tests and summarize the failures".
 
 To see what the target did, open the target session.
+
+## Compatibility
+
+| DSH version | Status | Basis |
+|---|---|---|
+| 0.2.2-rc.5 | Checked | CI typechecks, tests, and builds against the DSH packages pinned at this version |
+| `>=0.2.2-rc.5 <0.3.0-0` | Declared supported range | `engines.dsh` and the peer dependencies in `package.json` |
+| Outside that range | Not supported | The declared range excludes it |
 
 ## Limits
 
