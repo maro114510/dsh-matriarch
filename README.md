@@ -1,5 +1,7 @@
 # dsh-matriarch
 
+[简体中文](README.zh.md)
+
 Tell one DeepSeek Harness session to instruct another, from the chat you are already in.
 
 This package adds `matriarch_send`, a tool that sends a message to another ordinary session. DSH 0.2.2 has no such tool, and the one DSH 0.2.3 alphas ship applies no limit on relay chains. `matriarch_send` refuses any send that would pass a relay on without new input from you, so two sessions cannot keep waking each other. The design is in [docs/design/session-messaging.md](docs/design/session-messaging.md).
