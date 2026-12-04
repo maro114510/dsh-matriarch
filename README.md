@@ -1,5 +1,8 @@
 # dsh-matriarch
 
+[![ci](https://github.com/maro114510/dsh-matriarch/actions/workflows/ci.yml/badge.svg)](https://github.com/maro114510/dsh-matriarch/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/maro114510/dsh-matriarch)](LICENSE)
+
 [简体中文](README.zh.md)
 
 Tell one DeepSeek Harness session to instruct another, from the chat you are already in.
@@ -57,6 +60,13 @@ Type into any session that holds the tool, and name the target session's ID:
 > Send session-1234 "run the tests and summarize the failures".
 
 To see what the target did, open the target session.
+
+## Compatibility
+
+| DSH version | Status | Basis |
+|---|---|---|
+| 0.2.2-rc.5 | Checked | CI typechecks, tests, and builds against the DSH packages pinned at this version |
+| `>=0.2.2-rc.5 <0.3.0-0` | Declared supported range | `engines.dsh` and the peer dependencies in `package.json` |
 
 ## Limits
 
