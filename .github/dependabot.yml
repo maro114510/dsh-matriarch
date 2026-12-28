@@ -30,8 +30,17 @@ updates:
       - "maro114510"
     cooldown:
       default-days: 5
+    ignore:
+      # dsh pins cordis to one minor, and Dependabot does not move the dsh prereleases with it.
+      # Bump cordis by hand together with dsh.
+      - dependency-name: "@deepseek-ai/cordis"
     groups:
+      deepseek:
+        patterns:
+          - "@deepseek-ai/*"
       minor-and-patch:
+        exclude-patterns:
+          - "@deepseek-ai/*"
         update-types:
           - "minor"
           - "patch"
