@@ -31,7 +31,12 @@ updates:
     cooldown:
       default-days: 5
     groups:
+      deepseek:
+        patterns:
+          - "@deepseek-ai/*"
       minor-and-patch:
+        exclude-patterns:
+          - "@deepseek-ai/*"
         update-types:
           - "minor"
           - "patch"
